@@ -15,15 +15,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 18
-      - name: Configure npm for GitHub Packages (install)
+      - name: Configure npm for GitHub Packages (install + publish)
+        # GITHUB_TOKEN is issued to Actions with packages:write for THIS repo
+        # and packages:read for other same-owner @fefehun packages, so a single
+        # token authorises both `npm ci` (which pulls @fefehun peer plugin
+        # devDeps) and `npm publish` (which uploads this plugin). Same pattern
+        # every published @fefehun plugin uses — kept inline here so a fresh
+        # scaffold works without needing a manually-added NPM_TOKEN secret.
         run: |
           echo "@fefehun:registry=https://npm.pkg.github.com" > .npmrc
-          echo "//npm.pkg.github.com/:_authToken=${{ secrets.NPM_TOKEN }}" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> .npmrc
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
       - name: Publish to GitHub Packages
-        run: |
-          echo "@fefehun:registry=https://npm.pkg.github.com" > .npmrc
-          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> .npmrc
-          npm publish
+        run: npm publish
