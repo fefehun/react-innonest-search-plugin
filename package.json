@@ -1,0 +1,70 @@
+{
+  "name": "@fefehun/react-innonest-search-plugin",
+  "version": "0.1.0",
+  "description": "InnoNest site-wide search plugin (globális keresés)",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fefehun/react-frontend-core": "^2.1.0",
+    "@fefehun/react-plugin-core": "^2.0.0"
+  },
+  "peerDependencies": {
+    "@fefehun/react-innonest-calendar-plugin": ">=0.5.0 <1.0.0",
+    "@fefehun/react-innonest-customers-plugin": ">=0.1.0 <1.0.0",
+    "@fefehun/react-innonest-documents-core": ">=0.2.0 <1.0.0",
+    "@fefehun/react-innonest-filing-plugin": ">=0.1.0 <1.0.0",
+    "@fefehun/react-innonest-products-plugin": ">=0.1.0 <1.0.0",
+    "@fefehun/react-innonest-projects-plugin": ">=0.1.0 <1.0.0",
+    "@fefehun/react-innonest-tasks-plugin": ">=0.1.0 <1.0.0",
+    "@fefehun/react-innonest-tickets-plugin": ">=0.1.0 <1.0.0",
+    "@fefehun/react-innonest-ui-kit": ">=0.1.0 <1.0.0",
+    "lucide-react": ">=0.400.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0",
+    "react-i18next": ">=15.0.0",
+    "react-router-dom": ">=6.0.0",
+    "zustand": ">=5.0.0 <6.0.0"
+  },
+  "devDependencies": {
+    "@fefehun/react-innonest-calendar-plugin": "0.6.0",
+    "@fefehun/react-innonest-customers-plugin": "0.5.0",
+    "@fefehun/react-innonest-documents-core": "0.9.0",
+    "@fefehun/react-innonest-filing-plugin": "0.3.0",
+    "@fefehun/react-innonest-products-plugin": "0.7.2",
+    "@fefehun/react-innonest-projects-plugin": "0.2.0",
+    "@fefehun/react-innonest-tasks-plugin": "0.4.1",
+    "@fefehun/react-innonest-tickets-plugin": "0.2.0",
+    "@fefehun/react-innonest-ui-kit": "0.2.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-i18next": "^15.1.1",
+    "react-router-dom": "^6.28.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.6.3",
+    "zustand": "5.0.1"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "license": "MIT"
+}

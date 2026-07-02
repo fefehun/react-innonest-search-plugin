@@ -1,0 +1,19 @@
+{
+  "title": "Globális keresés",
+  "menuLabel": "Globális keresés",
+  "inputPlaceholder": "Keresés ügyfelekben, termékekben, dokumentumokban, feladatokban…",
+  "inputHint": "Legalább 2 karakter beírásával kezdődik a keresés az összes modulban.",
+  "empty": "Nincs találat.",
+  "groups": {
+    "customers": "Ügyfelek",
+    "products": "Termékek",
+    "services": "Szolgáltatások",
+    "documents": "Dokumentumok",
+    "tasks": "Feladatok",
+    "tickets": "Ticketek",
+    "projects": "Projektek",
+    "filing": "Iktatások",
+    "calendar": "Naptáresemények"
+  },
+  "totalMatches": "{{n}} találat"
+}

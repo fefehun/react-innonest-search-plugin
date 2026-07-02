@@ -1,0 +1,19 @@
+{
+  "title": "Global search",
+  "menuLabel": "Global search",
+  "inputPlaceholder": "Search customers, products, documents, tasks…",
+  "inputHint": "Search starts once you type at least 2 characters and runs across every module.",
+  "empty": "No matches.",
+  "groups": {
+    "customers": "Customers",
+    "products": "Products",
+    "services": "Services",
+    "documents": "Documents",
+    "tasks": "Tasks",
+    "tickets": "Tickets",
+    "projects": "Projects",
+    "filing": "Filings",
+    "calendar": "Calendar events"
+  },
+  "totalMatches": "{{n}} matches"
+}
