@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
@@ -11,6 +11,7 @@ import { useProjectsStore } from '@fefehun/react-innonest-projects-plugin';
 import { useFilingStore } from '@fefehun/react-innonest-filing-plugin';
 import { useCalendarStore } from '@fefehun/react-innonest-calendar-plugin';
 import { useDocumentsStore } from '@fefehun/react-innonest-documents-core';
+import { getDataAdapter } from '../adapterHandle';
 
 /**
  * CR2-45 — Site-wide global search page.
@@ -31,6 +32,22 @@ type Hit = { id: string; label: string; sub?: string; route: string };
  *  matching the inputHint copy. Under-length queries render empty. */
 const MIN_LEN = 2;
 
+/** WP-SEARCH-FTS — backend entityType (singular) → frontend bucket
+ *  key (plural). Kept as a plain lookup so unknown entity types
+ *  (added later at the backend) fall through unchanged and land in
+ *  their own catch-all group rather than being silently dropped. */
+const ENTITY_TO_BUCKET: Record<string, string> = {
+  customer: 'customers',
+  product: 'products',
+  service: 'services',
+  document: 'documents',
+  task: 'tasks',
+  ticket: 'tickets',
+  project: 'projects',
+  filingEntry: 'filing',
+  calendarEvent: 'calendar',
+};
+
 export default function SearchPage() {
   const { t } = useTranslation('search');
   const customers = useCustomersStore((s) => s.customers);
@@ -43,6 +60,57 @@ export default function SearchPage() {
   const documents = useDocumentsStore((s) => s.documents);
 
   const [query, setQuery] = useState('');
+  // WP-SEARCH-FTS — server-side hits from GET /v1/search?q= when the
+  // RestAdapter is bound (real mode). Grouped by entityType and
+  // normalized to the same bucket-key vocabulary the client-side
+  // aggregator uses below. Null = server search not yet run (or mock
+  // mode without an adapter); [] = server ran and returned nothing.
+  const [serverBuckets, setServerBuckets] = useState<Record<string, Hit[]> | null>(null);
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < MIN_LEN) {
+      setServerBuckets(null);
+      return;
+    }
+    const adapter = getDataAdapter();
+    const withSearch = adapter as unknown as {
+      search?: (q: string) => Promise<{
+        hits: Array<{ entityType?: string; entityId?: string | number; label?: string; sub?: string; route?: string }>;
+      }>;
+    } | null;
+    if (!withSearch || typeof withSearch.search !== 'function') {
+      setServerBuckets(null);
+      return;
+    }
+    let cancelled = false;
+    void withSearch.search(q).then((resp) => {
+      if (cancelled) return;
+      const bucketed: Record<string, Hit[]> = {};
+      for (const raw of resp.hits ?? []) {
+        // Backend uses singular entityType (customer, product, ticket,
+        // task, project, filingEntry, calendarEvent, document); map
+        // to the plural bucket keys used by the client aggregator.
+        const entityType = String(raw.entityType ?? '');
+        const bucketKey = ENTITY_TO_BUCKET[entityType] ?? entityType;
+        const id = String(raw.entityId ?? '');
+        if (!id || !bucketKey) continue;
+        const hit: Hit = {
+          id,
+          label: raw.label ?? id,
+          sub: raw.sub,
+          route: raw.route ?? '#',
+        };
+        (bucketed[bucketKey] ??= []).push(hit);
+      }
+      setServerBuckets(bucketed);
+    }).catch((err) => {
+      console.error('[SearchPage] server search failed, falling back to client aggregation:', err);
+      if (!cancelled) setServerBuckets(null);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
 
   /* Buckets are computed inside a single useMemo so the eight
      substring passes happen in one render. Route paths follow the
@@ -116,18 +184,25 @@ export default function SearchPage() {
     };
   }, [query, customers, items, documents, tasks, tickets, projects, filingEntries, calendarEvents]);
 
-  const totalHits =
-    buckets.customers.length +
-    buckets.products.length +
-    buckets.services.length +
-    buckets.documents.length +
-    buckets.tasks.length +
-    buckets.tickets.length +
-    buckets.projects.length +
-    buckets.filing.length +
-    buckets.calendar.length;
+  // WP-SEARCH-FTS — prefer server buckets in real mode; fall back to
+  // client-aggregated buckets in mock mode / when serverBuckets is
+  // still null (initial render, sub-MIN_LEN query, or after an error
+  // caught in the effect above).
+  const effectiveBuckets: Record<string, Hit[]> = serverBuckets ?? {
+    customers: buckets.customers,
+    products: buckets.products,
+    services: buckets.services,
+    documents: buckets.documents,
+    tasks: buckets.tasks,
+    tickets: buckets.tickets,
+    projects: buckets.projects,
+    filing: buckets.filing,
+    calendar: buckets.calendar,
+  };
 
-  const GROUP_ORDER: Array<keyof typeof buckets> = [
+  const totalHits = Object.values(effectiveBuckets).reduce((acc, list) => acc + list.length, 0);
+
+  const GROUP_ORDER: string[] = [
     'customers',
     'products',
     'services',
@@ -176,20 +251,20 @@ export default function SearchPage() {
       )}
 
       <div className="mt-6 space-y-4" data-testid="global-search-results">
-        {GROUP_ORDER.filter((k) => buckets[k].length > 0).map((k) => (
+        {GROUP_ORDER.filter((k) => (effectiveBuckets[k]?.length ?? 0) > 0).map((k) => (
           <SectionCard
             key={k}
             title={
               <span className="inline-flex items-center gap-2">
                 {t(`groups.${k}`)}
                 <span className="rounded-md bg-brand-100 text-brand-700 px-2 py-0.5 text-xs">
-                  {buckets[k].length}
+                  {effectiveBuckets[k].length}
                 </span>
               </span>
             }
           >
             <ul className="divide-y divide-gray-100" data-testid={`global-search-group-${k}`}>
-              {buckets[k].map((h) => (
+              {effectiveBuckets[k].map((h) => (
                 <li key={h.id} data-testid={`global-search-hit-${k}-${h.id}`}>
                   <Link
                     to={h.route}
