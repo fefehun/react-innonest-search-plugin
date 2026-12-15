@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { SectionCard } from '@fefehun/react-innonest-ui-kit';
+import { SectionCard, filterName } from '@fefehun/react-innonest-ui-kit';
 import { useCustomersStore } from '@fefehun/react-innonest-customers-plugin';
-import { useProductsStore } from '@fefehun/react-innonest-products-plugin';
+import { isItemActive, useProductsStore } from '@fefehun/react-innonest-products-plugin';
 import { useTasksStore } from '@fefehun/react-innonest-tasks-plugin';
 import { useTicketsStore } from '@fefehun/react-innonest-tickets-plugin';
 import { useProjectsStore } from '@fefehun/react-innonest-projects-plugin';
@@ -137,15 +137,15 @@ export default function SearchPage() {
 
     const customerHits: Hit[] = customers
       .filter((c) => hit([c.name, c.taxNumber, c.email, c.customerCode]))
-      .map((c) => ({ id: c.id, label: c.name, sub: c.taxNumber, route: `/customers/${c.id}/edit` }));
+      .map((c) => ({ id: c.id, label: filterName(c), sub: c.taxNumber, route: `/customers/${c.id}/edit` }));
 
     const productHits: Hit[] = items
       .filter((i) => i.itemType === 'product' && hit([i.name, i.identifier, i.barcode]))
-      .map((i) => ({ id: i.id, label: i.name, sub: i.identifier, route: `/products/${i.id}/edit` }));
+      .map((i) => ({ id: i.id, label: filterName({ name: i.name, isActive: isItemActive(i.status) }), sub: i.identifier, route: `/products/${i.id}/edit` }));
 
     const serviceHits: Hit[] = items
       .filter((i) => i.itemType === 'service' && hit([i.name, i.identifier]))
-      .map((i) => ({ id: i.id, label: i.name, sub: i.identifier, route: `/products/${i.id}/edit` }));
+      .map((i) => ({ id: i.id, label: filterName({ name: i.name, isActive: isItemActive(i.status) }), sub: i.identifier, route: `/products/${i.id}/edit` }));
 
     const documentHits: Hit[] = documents
       .filter((d) => hit([d.docNumber, d.title]))
