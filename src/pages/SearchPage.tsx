@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { SectionCard, filterName } from '@fefehun/react-innonest-ui-kit';
+import { SectionCard, filterName, matchesText } from '@fefehun/react-innonest-ui-kit';
 import { useCustomersStore } from '@fefehun/react-innonest-customers-plugin';
 import { isItemActive, useProductsStore } from '@fefehun/react-innonest-products-plugin';
 import { useTasksStore } from '@fefehun/react-innonest-tasks-plugin';
@@ -118,7 +118,7 @@ export default function SearchPage() {
      /tasks — the tasks list opens the editor via a modal, so /tasks
      is the honest deep-link). */
   const buckets = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     if (q.length < MIN_LEN) {
       return {
         customers: [] as Hit[],
@@ -133,7 +133,7 @@ export default function SearchPage() {
       };
     }
     const hit = (haystacks: Array<string | null | undefined>) =>
-      haystacks.some((h) => (h ?? '').toLowerCase().includes(q));
+      haystacks.some((h) => matchesText(h, q));
 
     const customerHits: Hit[] = customers
       .filter((c) => hit([c.name, c.taxNumber, c.email, c.customerCode]))
